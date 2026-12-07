@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CubeSat Builder 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>CubeSat Builder 3D</h1>
+  <div class="hud">
+    <div>Lives <b id="lives" class="lives">♥♥♥</b></div>
+    <div>Score <b id="score">0</b></div>
+    <div>Built <b id="built">0</b></div>
+    <div>Current build <b id="buildTime">0:00</b></div>
+    <button class="ghost small" id="tutBtn">Tutorial</button>
+    <button class="ghost small" id="lbBtn">Leaderboard</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="left">
+    <section class="card">
+      <h2>Engineer blueprint</h2>
+      <div class="blueprint" id="blueprint">Press Start to receive your first order.</div>
+    </section>
+
+    <section class="card">
+      <h2>Operations bench</h2>
+      <div class="tip" style="margin:0 0 8px">Drag an operation into the mission operations queue.</div>
+      <div class="bench" id="opsBench"></div>
+    </section>
+  </div>
+
+  <div class="center">
+    <section class="card">
+      <h2>Cleanroom assembly</h2>
+      <div id="scene"></div>
+      <div class="tip">Drag a part from the bench onto the CubeSat. Click a solar panel to open or close it. Click another part to remove it. Drag the CubeSat to turn it. Each rejected launch costs one life.</div>
+      <div id="feedback"></div>
+      <div id="rankBox" class="rankbox" hidden></div>
+      <div class="btns">
+        <button class="main" id="launchBtn" disabled>Launch CubeSat</button>
+        <button class="ghost" id="panelBtn" disabled>Open / close panels</button>
+        <button class="ghost" id="removePanelBtn" disabled>Remove last panel</button>
+        <button class="ghost" id="clearBtn" disabled>Clear</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Testing station</h2>
+      <div class="station-row">
+        <div class="station" id="st-electrical">
+          <div class="nm">1. Electrical</div>
+          <div class="sub">Required parts and power bus</div>
+          <div class="st" id="sts-electrical">Not run</div>
+          <div class="progress"><div></div></div>
+        </div>
+        <div class="station" id="st-weigh">
+          <div class="nm">2. Weigh</div>
+          <div class="sub">Total mass within the limit</div>
+          <div class="st" id="sts-weigh">Not run</div>
+          <div class="progress"><div></div></div>
+        </div>
+        <div class="station" id="st-vacuum">
+          <div class="nm">3. Vacuum chamber</div>
+          <div class="sub">Needs tests 1 and 2, and open panels</div>
+          <div class="st" id="sts-vacuum">Not run</div>
+          <div class="progress"><div></div></div>
+        </div>
+      </div>
+      <div class="tip">Run the tests in order. Any change to the CubeSat clears the results.</div>
+    </section>
+
+    <section class="card">
+      <h2>Mission operations queue</h2>
+      <div class="tip">The blueprint lists the operations this CubeSat must run, in order. Drag each matching operation from the operations bench into its slot. Click a filled slot to clear it.</div>
+      <div class="reqslots" id="reqSlots"></div>
+      <div id="reqMsg" class="tip"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Parts bench</h2>
+    <div class="bench" id="bench"></div>
+    <div class="meter">
+      <div>Mass <span id="massText"></span></div>
+      <div class="bar"><div class="fill" id="massBar"></div></div>
+    </div>
+    <div class="meter">
+      <div>Power (generated vs. used) <span id="powerText"></span></div>
+      <div class="bar"><div class="fill" id="powerBar"></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="ghost-drag" id="ghost"></div>
+
+<!-- Tutorial: runs automatically when the page opens -->
+<div class="tutorial" id="tutorial">
+  <div class="tut-box">
+    <div class="tut-step" id="tutStep">Step 1</div>
+    <div class="tut-text" id="tutText"></div>
+    <div class="btns">
+      <button class="main" id="tutNext">Next</button>
+      <button class="ghost" id="tutSkip">Skip tutorial</button>
+    </div>
+    <div class="tip">The tutorial moves on by itself. Press Next to go faster.</div>
+  </div>
+</div>
+
+<!-- Start screen: enter a name, then start the shift -->
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h2>CubeSat Builder 3D</h2>
+    <p>Engineers send blueprints. Build each CubeSat, test it, run its operations, and launch. You have three lives. Each rejected launch costs one. When they are gone, the shift ends.</p>
+    <label class="namelabel">Engineer name
+      <input type="text" id="playerName" maxlength="20" placeholder="Engineer">
+    </label>
+    <button class="main" id="startBtn">Start shift</button>
+  </div>
+</div>
+
+<!-- Shift over: score, rank, and restart -->
+<div class="overlay" id="endOverlay">
+  <div class="modal">
+    <h2>Shift over</h2>
+    <p>CubeSats built: <b id="endBuilt">0</b><br>Final score: <b id="endScore">0</b></p>
+    <p id="endRank" class="rankline"></p>
+    <button class="main" id="restartBtn">Restart shift</button>
+    <button class="ghost" id="endLbBtn">Leaderboard</button>
+  </div>
+</div>
+
+<!-- Leaderboard -->
+<div class="overlay" id="lbOverlay">
+  <div class="modal wide">
+    <h2>Leaderboard</h2>
+    <table class="lb">
+      <thead><tr><th>#</th><th>Engineer</th><th>Score</th><th>CubeSats</th><th>Avg build</th></tr></thead>
+      <tbody id="lbList"><tr><td colspan="5">Loading...</td></tr></tbody>
+    </table>
+    <button class="main" id="lbClose">Close</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
